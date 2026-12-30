@@ -1,0 +1,73 @@
+groups:
+  - name: server-health
+    rules:
+      - record: server:collection_age_intervals
+        expr: |
+          (time() - monitored_server_last_success_timestamp_seconds)
+            / on(server_id) monitored_server_collection_interval_seconds
+
+      - alert: ServerCollectionStale
+        expr: server:collection_age_intervals >= 2
+        labels:
+          severity: warning
+        annotations:
+          summary: "Core collection is at least two intervals old"
+
+      - alert: ServerCollectionStaleCritical
+        expr: server:collection_age_intervals >= 5
+        labels:
+          severity: critical
+        annotations:
+          summary: "Core collection is at least five intervals old"
+
+      - alert: ServerCpuHigh
+        expr: |
+          (monitored_server_cpu_usage_ratio >= 0.80)
+            and on(server_id) (server:collection_age_intervals < 2)
+            and on(server_id) (monitored_server_family_valid{family="cpu"} == 1)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU has remained at or above 80% for five minutes"
+
+      - alert: ServerCpuCritical
+        expr: |
+          (monitored_server_cpu_usage_ratio >= 0.95)
+            and on(server_id) (server:collection_age_intervals < 2)
+            and on(server_id) (monitored_server_family_valid{family="cpu"} == 1)
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CPU has remained at or above 95% for five minutes"
+
+      - alert: ServerMemoryHigh
+        expr: |
+          (monitored_server_memory_usage_ratio >= 0.80)
+            and on(server_id) (server:collection_age_intervals < 2)
+            and on(server_id) (monitored_server_family_valid{family="memory"} == 1)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Memory has remained at or above 80% for five minutes"
+
+      - alert: ServerMemoryCritical
+        expr: |
+          (monitored_server_memory_usage_ratio >= 0.90)
+            and on(server_id) (server:collection_age_intervals < 2)
+            and on(server_id) (monitored_server_family_valid{family="memory"} == 1)
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Memory has remained at or above 90% for five minutes"
+
+      - alert: MonitoringApiScrapeFailed
+        expr: up{job="innfra-pulse-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus cannot scrape innfra-pulse-api"

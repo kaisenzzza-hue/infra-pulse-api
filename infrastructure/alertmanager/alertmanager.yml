@@ -1,0 +1,12 @@
+route:
+  group_by: ['alertname', 'server_id']
+  group_wait: 15s
+  group_interval: 1m
+  repeat_interval: 1h
+  receiver: innfra-pulse-webhook
+
+receivers:
+  - name: innfra-pulse-webhook
+    webhook_configs:
+      - url: http://host.docker.internal:8080/api/rest/open/v1/alertmanager/webhook
+        send_resolved: true

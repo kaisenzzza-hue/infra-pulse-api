@@ -1,0 +1,13 @@
+package com.backend.innfrapulseapi.feature.appSystemAuthorityPlatform.model;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.ReportingPolicy;
+
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface AppSystemAuthorityPlatformMapStruct {
+
+     AppSystemAuthorityPlatform appSystemAuthorityPlatformCreateDtoToAppSystemAuthorityPlatform(AppSystemAuthorityPlatformCreateDto appSystemAuthorityPlatformCreateDto);
+     AppSystemAuthorityPlatform appSystemAuthorityPlatformUpdateDtoToAppSystemAuthorityPlatform(AppSystemAuthorityPlatformUpdateDto appSystemAuthorityPlatformUpdateDto);
+     AppSystemAuthorityPlatform appSystemAuthorityPlatformSaveDtoToAppSystemAuthorityPlatform(AppSystemAuthorityPlatformSaveDto appSystemAuthorityPlatformSaveDto);
+
+}
